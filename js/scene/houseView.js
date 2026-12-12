@@ -15,6 +15,20 @@ const own = m => { m.userData.own = true; return m; };
 export const roomFloor = (fl, room) => { let m = DEF_FLOOR; for (const p of fl.floorPaint || []) if (inRoom(room, p.x, p.z)) m = p.m; return m; };
 export const stairsOn = fl => (fl ? fl.items.filter(i => DEFS[i.type]?.stairs) : []);
 
+// The thin metal frame that holds up a glass wall: posts at the ends and every metre and a half, a rail on top
+// and one along the bottom (except across doors).
+function glassFrame(w, j, H) {
+  const L = j.L, ops = wallOpenings(w, L), out = [], m = mat('metal:#3a3f46');
+  const piece = (x0, x1, y0, y1) => { const me = own(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, 0.24), m)); me.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); me.castShadow = true; return me; };
+  const inHole = x => ops.some(o => x > o.x0 - 0.05 && x < o.x1 + 0.05);
+  const n = Math.max(1, Math.round(L / 1.5));
+  for (let k = 0; k <= n; k++) { const x = Math.min(L - 0.03, Math.max(0.03, k * L / n)); if (!inHole(x)) out.push(piece(x - 0.03, x + 0.03, 0, H)); }
+  out.push(piece(0, L, H - 0.06, H));
+  let x = 0; for (const o of ops.filter(o => o.y0 < 0.001).sort((a, b) => a.x0 - b.x0)) { if (o.x0 > x) out.push(piece(x, o.x0, 0, 0.08)); x = o.x1; }
+  if (L > x) out.push(piece(x, L, 0, 0.08));
+  return out;
+}
+
 export class HouseView {
   constructor(scene) { this.root = new THREE.Group(); scene.add(this.root); this.floors = []; this.roof = new THREE.Group(); this.root.add(this.roof); this.rooms = []; this.roofNote = false; }
 
@@ -59,9 +73,10 @@ export class HouseView {
     for (const w of fl.walls) {
       const j = joins.get(w.id); if (!j) continue;
       const geo = wallGeometry(w, j, H, low); if (!geo) continue;
-      const m = own(new THREE.Mesh(geo, [mat(w.paint[0]), mat(w.paint[1]), trim]));
-      m.castShadow = m.receiveShadow = true;
+      const glassy = mat('glasswall'), m = own(new THREE.Mesh(geo, w.glass ? [glassy, glassy, glassy] : [mat(w.paint[0]), mat(w.paint[1]), trim]));
+      m.castShadow = !w.glass; m.receiveShadow = true;
       const g = new THREE.Group(); placeWall(g, w); g.add(m); m.userData.tag = { kind: 'wall', wall: w, floor: i };
+      if (w.glass) for (const fm of glassFrame(w, j, H)) { fm.userData.tag = m.userData.tag; g.add(fm); }
       if (!low) for (const o of wallOpenings(w, j.L)) { const om = openingMesh(o.o); om.userData.tag = { kind: 'opening', wall: w, opening: o.o, floor: i }; g.add(om); }
       f.walls.add(g);
     }

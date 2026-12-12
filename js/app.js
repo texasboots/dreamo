@@ -21,7 +21,7 @@ export class Builder {
     const items = new ItemTool(this);
     this.tools = { walls: new WallTool(this), doors: new OpeningTool(this), paint: new PaintTool(this), furniture: items, garden: items };
     this.walk = new Walk(this); this.ray = new THREE.Raycaster();
-    Object.assign(this, { step: 'walls', floor: 0, low: true, showAll: false, wallMode: 'room', openingKind: 'door', openingErase: false,
+    Object.assign(this, { step: 'walls', floor: 0, low: true, showAll: false, wallMode: 'room', wallKind: 'solid', openingKind: 'door', openingErase: false,
       paint: { id: 'paint:#bfe3ee', on: 'wall' }, paintFill: true, placing: null, sel: null, cat: { furniture: 'living', garden: 'garden' }, find: { furniture: '', garden: '' }, walking: false });
     this.selBox = new THREE.BoxHelper(new THREE.Object3D(), '#ff6b5a'); this.selBox.visible = false; this.stage.scene.add(this.selBox);
     addEventListener('resize', () => this.stage.resize());

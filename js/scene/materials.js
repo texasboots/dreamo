@@ -117,6 +117,7 @@ const MAKE = {
   asphalt: () => textured('asphalt', 3, null, 0.9),
   rooftile: c => { const m = textured('rooftile', 1.6, null, 0.8, 3, c || '#b5533c'); m.side = THREE.DoubleSide; return m; },
   glass: () => night(S({ color: '#cfe6ee', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.3, emissive: '#ffcf8a', envMapIntensity: 1.6, depthWrite: false }), 1.3),
+  glasswall: () => S({ color: '#d6eef6', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.2, envMapIntensity: 1.8, depthWrite: false, side: THREE.DoubleSide }),
   water: () => S({ color: '#3fb4d8', roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.78 }),
   sea: () => S({ color: '#2a8fb5', roughness: 0.12, metalness: 0.35 }),
   screen: c => S({ color: '#111', emissive: c || '#4a86c5', emissiveIntensity: 0.9, roughness: 0.3 }),

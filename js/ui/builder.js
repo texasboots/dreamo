@@ -13,7 +13,7 @@ const btn = (label, onclick, o = {}) => h('button', { class: 'btn ' + (o.class |
 const card = (title, ...kids) => h('section', { class: 'card' }, title && h('h3', {}, title), kids);
 const OP_ICON = { door: '🚪', doorDouble: '🚪🚪', slider: '🪟', arch: '⛩️', garage: '🚗', window: '🪟', windowWide: '🪟', windowTall: '🪟', windowSquare: '🔲', windowPicture: '🖼️' };
 const TIPS = {
-  walls: { room: 'Drag on the grid to make a room. Rooms can touch and overlap to make any shape.', wall: 'Drag on the grid to draw one wall. Join walls into a loop and a floor appears.', move: 'Drag a corner to stretch or reshape your house.', erase: 'Click a wall to remove it.' },
+  walls: { room: 'Drag on the grid to make a room. Rooms can touch and overlap to make any shape.', wall: 'Drag on the grid to draw one wall. Join walls into a loop and a floor appears.', move: 'Drag a corner to stretch or reshape your house.', swap: 'Click a wall to turn it into the wall type you picked: Normal or Glass.', erase: 'Click a wall to remove it.' },
   doors: 'Pick a door or window, then click a wall to put it in.',
   paint: 'Pick a colour, then click a wall or a floor.',
   furniture: 'Food goes in Kitchen: click a table or counter to put a dish on top. Type anything in the search box, or pick something. Then click where it goes. Drag things to move them. Press R to turn.',
@@ -28,7 +28,9 @@ function swatches(list, cur, pick, cls = '') {
 function leftPanel(app) {
   const s = app.step, items = app.tools.furniture;
   if (s === 'walls') return card('Wall tools',
-    [['room', '⬛', 'Room'], ['wall', '✏️', 'Wall'], ['move', '✋', 'Move corner'], ['erase', '🧽', 'Erase']].map(([m, i, l]) => btn(l, () => { app.wallMode = m; app.tools.walls.leave(); app.ui(); }, { icon: i, on: app.wallMode === m, class: 'tool' })));
+    [['room', '⬛', 'Room'], ['wall', '✏️', 'Wall'], ['move', '✋', 'Move corner'], ['swap', '🔁', 'Change a wall'], ['erase', '🧽', 'Erase']].map(([m, i, l]) => btn(l, () => { app.wallMode = m; app.tools.walls.leave(); app.ui(); }, { icon: i, on: app.wallMode === m, class: 'tool' })),
+    h('label', { class: 'small' }, 'Wall type'),
+    [['solid', '🧱', 'Normal'], ['glass', '🪟', 'Glass']].map(([k, i, l]) => btn(l, () => { app.wallKind = k; if (app.wallMode === 'move' || app.wallMode === 'erase') app.wallMode = 'room'; app.ui(); }, { icon: i, on: app.wallKind === k, class: 'tool' })));
   if (s === 'doors') return card('Doors & windows', btn('Add', () => { app.openingErase = false; app.ui(); }, { icon: '➕', on: !app.openingErase, class: 'tool' }), btn('Erase', () => { app.openingErase = true; app.tools.doors.leave(); app.ui(); }, { icon: '🧽', on: app.openingErase, class: 'tool' }));
   if (s === 'paint') return card('Paint', btn('Whole room', () => { app.paintFill = true; app.ui(); }, { icon: '🏠', on: app.paintFill, class: 'tool' }), btn('One wall', () => { app.paintFill = false; app.ui(); }, { icon: '🧱', on: !app.paintFill, class: 'tool' }));
   if (s === 'roof') return null;

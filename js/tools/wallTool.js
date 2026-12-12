@@ -40,7 +40,7 @@ export class WallTool {
     if (captured && this.start) { this.end = p; this.preview(e); this.setCursor(p); }
     else if (captured && this.drag) { for (const d of this.drag) d.w[d.end] = [...p]; this.setCursor(p); this.app.refresh(); }
     else if (this.mode === 'move') this.setCursor(this.corner(gp));
-    else this.setCursor(this.mode === 'erase' ? null : p);
+    else this.setCursor(this.mode === 'erase' || this.mode === 'swap' ? null : p);
   }
   segs() {
     const a = this.start, b = this.end;
@@ -66,15 +66,18 @@ export class WallTool {
       const ok = this.mode === 'wall' ? segs.length === 1 : segs.length === 4;
       this.start = null; this.hide();
       if (!ok) return;
-      for (const [a, b] of segs) if (!fl.walls.some(w => (same(w.a, a) && same(w.b, b)) || (same(w.a, b) && same(w.b, a)))) fl.walls.push(wall(a[0], a[1], b[0], b[1]));
+      for (const [a, b] of segs) if (!fl.walls.some(w => (same(w.a, a) && same(w.b, b)) || (same(w.a, b) && same(w.b, a)))) fl.walls.push(Object.assign(wall(a[0], a[1], b[0], b[1]), this.app.wallKind === 'glass' ? { glass: true } : {}));
       this.app.commit();
     } else if (this.drag) {
       this.drag = null;
       fl.walls = fl.walls.filter(w => !same(w.a, w.b));
       this.app.commit();
-    } else if (click && this.mode === 'erase') {
+    } else if (click && (this.mode === 'erase' || this.mode === 'swap')) {
       const t = this.app.pick(e, [this.app.view.floors[this.app.floor].walls]).map(h => tagOf(h.object)).find(t => t);
-      if (t) { fl.walls = fl.walls.filter(w => w !== t.wall); this.app.commit(); }
+      if (!t) return;
+      if (this.mode === 'erase') fl.walls = fl.walls.filter(w => w !== t.wall);
+      else if (this.app.wallKind === 'glass') t.wall.glass = true; else delete t.wall.glass;
+      this.app.commit();
     }
   }
 }
